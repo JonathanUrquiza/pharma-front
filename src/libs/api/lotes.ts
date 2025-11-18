@@ -58,8 +58,8 @@ export const eliminarLote = async (id: number): Promise<void> => {
  * Ingreso de stock al lote
  * POST /api/lotes/{id}/ingreso/
  */
-export const ingresoLote = async (id: number, data: MovimientoLoteInput): Promise<any> => {
-  const response = await apiClient.post(`/api/lotes/${id}/ingreso/`, data);
+export const ingresoLote = async (id: number, data: MovimientoLoteInput): Promise<Lote> => {
+  const response = await apiClient.post<Lote>(`/api/lotes/${id}/ingreso/`, data);
   return response.data;
 };
 
@@ -67,8 +67,8 @@ export const ingresoLote = async (id: number, data: MovimientoLoteInput): Promis
  * Egreso de stock del lote
  * POST /api/lotes/{id}/egreso/
  */
-export const egresoLote = async (id: number, data: MovimientoLoteInput): Promise<any> => {
-  const response = await apiClient.post(`/api/lotes/${id}/egreso/`, data);
+export const egresoLote = async (id: number, data: MovimientoLoteInput): Promise<Lote> => {
+  const response = await apiClient.post<Lote>(`/api/lotes/${id}/egreso/`, data);
   return response.data;
 };
 
@@ -76,7 +76,7 @@ export const egresoLote = async (id: number, data: MovimientoLoteInput): Promise
  * Ajuste manual de stock
  * POST /api/lotes/{id}/ajuste/
  */
-export const ajusteLote = async (id: number, data: MovimientoLoteInput): Promise<any> => {
-  const response = await apiClient.post(`/api/lotes/${id}/ajuste/`, data);
+export const ajusteLote = async (id: number, data: MovimientoLoteInput): Promise<Lote> => {
+  const response = await apiClient.post<Lote>(`/api/lotes/${id}/ajuste/`, data);
   return response.data;
 };

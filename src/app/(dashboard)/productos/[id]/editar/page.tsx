@@ -8,6 +8,7 @@ import { Producto, ProductoInput } from '@/interfaces/Producto';
 import Loading from '@/components/ui/Loading';
 import ErrorAlert from '@/components/ui/ErrorAlert';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function EditarProductoPage() {
   const params = useParams();
@@ -41,15 +42,15 @@ export default function EditarProductoPage() {
         laboratorio: data.laboratorio,
         estado: data.estado,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando producto:', err);
-      setError(err.response?.data?.detail || 'Error al cargar el producto');
+      setError(getErrorMessage(err, 'Error al cargar el producto'));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -64,9 +65,9 @@ export default function EditarProductoPage() {
     try {
       await actualizarProducto(id, formData);
       router.push(`/productos/${id}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error actualizando producto:', err);
-      setError(err.response?.data?.detail || 'Error al actualizar el producto');
+      setError(getErrorMessage(err, 'Error al actualizar el producto'));
       setSaving(false);
     }
   };

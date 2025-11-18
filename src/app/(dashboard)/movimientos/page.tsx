@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import { Card, Table, Badge, Form, Row, Col } from 'react-bootstrap';
 import { listarMovimientos } from '@/libs/api/movimientos';
-import { Movimiento, TipoMovimiento } from '@/interfaces/Movimiento';
+import { Movimiento, TipoMovimiento, MovimientoFilters } from '@/interfaces/Movimiento';
 import Loading from '@/components/ui/Loading';
 import ErrorAlert from '@/components/ui/ErrorAlert';
 import EmptyState from '@/components/ui/EmptyState';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function MovimientosPage() {
   const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
@@ -23,14 +24,14 @@ export default function MovimientosPage() {
     try {
       setLoading(true);
       setError(null);
-      const filters: any = { ordering: sortBy };
+      const filters: MovimientoFilters = { ordering: sortBy };
       if (tipoFilter) filters.tipo = tipoFilter;
       
       const data = await listarMovimientos(filters);
       setMovimientos(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando movimientos:', err);
-      setError(err.response?.data?.detail || 'Error al cargar movimientos');
+      setError(getErrorMessage(err, 'Error al cargar movimientos'));
     } finally {
       setLoading(false);
     }
@@ -129,8 +130,8 @@ export default function MovimientosPage() {
                             {mov.cantidad}
                           </strong>
                         </td>
-                        <td>{mov.stock_antes}</td>
-                        <td>{mov.stock_despues}</td>
+                        <td>{mov.stock_anterior}</td>
+                        <td>{mov.stock_nuevo}</td>
                         <td>
                           <small>{mov.motivo}</small>
                         </td>

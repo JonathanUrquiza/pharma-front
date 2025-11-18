@@ -9,6 +9,7 @@ import { MovimientoLoteInput } from '@/interfaces/Lote';
 import Loading from '@/components/ui/Loading';
 import ErrorAlert from '@/components/ui/ErrorAlert';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function AjusteLotePage() {
   const params = useParams();
@@ -40,9 +41,9 @@ export default function AjusteLotePage() {
         ...prev,
         nuevo_stock: data.stock,
       }));
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando lote:', err);
-      setError(err.response?.data?.detail || 'Error al cargar el lote');
+      setError(getErrorMessage(err, 'Error al cargar el lote'));
     } finally {
       setLoading(false);
     }
@@ -80,14 +81,14 @@ export default function AjusteLotePage() {
     try {
       await ajusteLote(id, {
         ...formData,
-        nuevo_stock: formData.nuevo_stock,
-        cantidad: Math.abs(formData.nuevo_stock - lote.stock),
+        nuevo_stock: formData.nuevo_stock ?? 0,
+        cantidad: Math.abs((formData.nuevo_stock ?? 0) - lote.stock),
       });
       setSuccess(true);
       setTimeout(() => router.push(`/lotes/${id}`), 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error registrando ajuste:', err);
-      setError(err.response?.data?.detail || 'Error al registrar el ajuste');
+      setError(getErrorMessage(err, 'Error al registrar el ajuste'));
       setSaving(false);
     }
   };
@@ -95,7 +96,7 @@ export default function AjusteLotePage() {
   if (loading) return <Loading text="Cargando lote..." />;
   if (error && !lote) return <ErrorAlert error={error} />;
 
-  const diferencia = lote ? formData.nuevo_stock - lote.stock : 0;
+  const diferencia = lote ? (formData.nuevo_stock ?? 0) - lote.stock : 0;
 
   return (
     <div>

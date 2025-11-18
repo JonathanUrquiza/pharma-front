@@ -8,6 +8,14 @@ export interface IngresoScan {
   documento_ref?: string;
 }
 
+// Lote básico para respuestas de escaneo
+export interface LoteBasico {
+  id: number;
+  numero_lote: string;
+  fecha_venc: string;
+  stock: number;
+}
+
 // Respuesta del ingreso por escaneo
 export interface IngresoScanResponse {
   ok: boolean;
@@ -17,7 +25,7 @@ export interface IngresoScanResponse {
     nombre: string;
     laboratorio: string;
     estado: string;
-    lotes: any[];
+    lotes: LoteBasico[];
   };
   lote: {
     id: number;
@@ -35,6 +43,6 @@ export interface ScanResponse {
   nombre: string;
   laboratorio: string;
   estado: string;
-  lotes: any[];
+  lotes: LoteBasico[];
 }
 

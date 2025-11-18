@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, Form, Button, Alert } from 'react-bootstrap';
 import { crearLote } from '@/libs/api/lotes';
@@ -8,8 +8,10 @@ import { listarProductos } from '@/libs/api/productos';
 import { LoteInput } from '@/interfaces/Lote';
 import { Producto } from '@/interfaces/Producto';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
+import Loading from '@/components/ui/Loading';
 
-export default function NuevoLotePage() {
+function NuevoLoteContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const productoIdParam = searchParams.get('producto');
@@ -34,15 +36,15 @@ export default function NuevoLotePage() {
       setLoadingProductos(true);
       const data = await listarProductos();
       setProductos(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando productos:', err);
-      setError('Error al cargar la lista de productos');
+      setError(getErrorMessage(err, 'Error al cargar la lista de productos'));
     } finally {
       setLoadingProductos(false);
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.name === 'producto' || e.target.name === 'stock' 
@@ -62,9 +64,9 @@ export default function NuevoLotePage() {
         stock: Number(formData.stock),
       });
       router.push(`/lotes/${nuevoLote.id}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error creando lote:', err);
-      setError(err.response?.data?.detail || 'Error al crear el lote');
+      setError(getErrorMessage(err, 'Error al crear el lote'));
       setLoading(false);
     }
   };
@@ -161,6 +163,14 @@ export default function NuevoLotePage() {
         </Card.Body>
       </Card>
     </div>
+  );
+}
+
+export default function NuevoLotePage() {
+  return (
+    <Suspense fallback={<Loading text="Cargando..." />}>
+      <NuevoLoteContent />
+    </Suspense>
   );
 }
 

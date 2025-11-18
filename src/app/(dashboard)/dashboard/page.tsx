@@ -11,6 +11,7 @@ import { LotePorVencer } from '@/interfaces/Reporte';
 import Loading from '@/components/ui/Loading';
 import ErrorAlert from '@/components/ui/ErrorAlert';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function DashboardPage() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -37,9 +38,9 @@ export default function DashboardPage() {
       setProductos(productosData);
       setLotes(lotesData);
       setPorVencer(reporteData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando dashboard:', err);
-      setError(err.response?.data?.detail || 'Error al cargar los datos del dashboard');
+      setError(getErrorMessage(err, 'Error al cargar los datos del dashboard'));
     } finally {
       setLoading(false);
     }
@@ -196,12 +197,22 @@ export default function DashboardPage() {
             <Card.Body>
               <Row>
                 <Col xs={6} md={3} className="mb-2">
-                  <Link href="/productos" className="btn btn-primary w-100">
+                  <Link href="/productos/nuevo" className="btn btn-primary w-100">
+                    ➕ Nuevo Producto
+                  </Link>
+                </Col>
+                <Col xs={6} md={3} className="mb-2">
+                  <Link href="/productos" className="btn btn-outline-primary w-100">
                     Ver Productos
                   </Link>
                 </Col>
                 <Col xs={6} md={3} className="mb-2">
-                  <Link href="/lotes" className="btn btn-success w-100">
+                  <Link href="/lotes/nuevo" className="btn btn-success w-100">
+                    ➕ Nuevo Lote
+                  </Link>
+                </Col>
+                <Col xs={6} md={3} className="mb-2">
+                  <Link href="/lotes" className="btn btn-outline-success w-100">
                     Ver Lotes
                   </Link>
                 </Col>

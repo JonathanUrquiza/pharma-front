@@ -8,6 +8,7 @@ import { Producto, EgresoFefoInput } from '@/interfaces/Producto';
 import Loading from '@/components/ui/Loading';
 import ErrorAlert from '@/components/ui/ErrorAlert';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function ProductoDetallePage() {
   const params = useParams();
@@ -35,9 +36,9 @@ export default function ProductoDetallePage() {
       setError(null);
       const data = await obtenerProducto(id);
       setProducto(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando producto:', err);
-      setError(err.response?.data?.detail || 'Error al cargar el producto');
+      setError(getErrorMessage(err, 'Error al cargar el producto'));
     } finally {
       setLoading(false);
     }
@@ -58,9 +59,9 @@ export default function ProductoDetallePage() {
         setEgresoData({ cantidad: 1, motivo: 'Venta' });
         loadProducto(); // Recargar datos del producto
       }, 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error en egreso FEFO:', err);
-      setEgresoError(err.response?.data?.detail || 'Error al registrar el egreso');
+      setEgresoError(getErrorMessage(err, 'Error al registrar el egreso'));
     } finally {
       setEgresoLoading(false);
     }

@@ -8,6 +8,7 @@ import Loading from '@/components/ui/Loading';
 import ErrorAlert from '@/components/ui/ErrorAlert';
 import EmptyState from '@/components/ui/EmptyState';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function ProductosPage() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -26,9 +27,9 @@ export default function ProductosPage() {
       setError(null);
       const data = await listarProductos({ ordering: sortBy, search: searchTerm });
       setProductos(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando productos:', err);
-      setError(err.response?.data?.detail || 'Error al cargar productos');
+      setError(getErrorMessage(err, 'Error al cargar productos'));
     } finally {
       setLoading(false);
     }
@@ -42,8 +43,8 @@ export default function ProductosPage() {
     try {
       await eliminarProducto(id);
       setProductos(productos.filter(p => p.id !== id));
-    } catch (err: any) {
-      alert(err.response?.data?.detail || 'Error al eliminar el producto');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Error al eliminar el producto'));
     }
   };
 

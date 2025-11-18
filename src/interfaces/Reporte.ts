@@ -5,10 +5,6 @@ export interface LotePorVencer extends Lote {
   dias_para_vencer?: number;
   dias_restantes?: number; // Alias para dias_para_vencer
   producto_nombre?: string;
-  producto_detalle?: {
-    nombre: string;
-    gtin: string;
-  };
 }
 
 // Respuesta completa del endpoint de reportes

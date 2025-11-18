@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { Card, Form, Button, Alert, Row, Col, Badge } from 'react-bootstrap';
 import { ingresoScan, scanProducto } from '@/libs/api/scanner';
-import { IngresoScan } from '@/interfaces/Scanner';
+import { IngresoScan, ScanResponse } from '@/interfaces/Scanner';
+import { getErrorMessage, isAxiosError } from '@/libs/utils/errorHandler';
 
 export default function EscanearPage() {
   const [loading, setLoading] = useState(false);
@@ -20,9 +21,9 @@ export default function EscanearPage() {
     documento_ref: '',
   });
 
-  const [resultado, setResultado] = useState<any>(null);
+  const [resultado, setResultado] = useState<ScanResponse | null>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -40,12 +41,12 @@ export default function EscanearPage() {
       const data = await scanProducto(formData.gtin);
       setResultado(data);
       setSuccess(`✅ Producto encontrado: ${data.nombre}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error buscando producto:', err);
-      if (err.response?.status === 404) {
+      if (isAxiosError(err) && err.response?.status === 404) {
         setError('❌ Producto no encontrado con ese GTIN');
       } else {
-        setError(err.response?.data?.detail || 'Error al buscar el producto');
+        setError(getErrorMessage(err, 'Error al buscar el producto'));
       }
     } finally {
       setLoading(false);
@@ -77,9 +78,9 @@ export default function EscanearPage() {
         motivo: 'Ingreso por compra',
         documento_ref: '',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error registrando ingreso:', err);
-      setError(err.response?.data?.detail || 'Error al registrar el ingreso');
+      setError(getErrorMessage(err, 'Error al registrar el ingreso'));
     } finally {
       setLoading(false);
     }
@@ -273,7 +274,7 @@ export default function EscanearPage() {
               <div className="mt-3">
                 <strong>Lotes disponibles:</strong>
                 <ul className="mt-2">
-                  {resultado.lotes.map((lote: any) => (
+                  {resultado.lotes.map((lote) => (
                     <li key={lote.id}>
                       Lote {lote.numero_lote} - Stock: {lote.stock} - Vence: {lote.fecha_venc}
                     </li>

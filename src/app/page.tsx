@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Container, Row, Col, Card, Button } from 'react-bootstrap';
+import { Container, Row, Col, Card } from 'react-bootstrap';
 
 export default function LandingPage() {
   return (

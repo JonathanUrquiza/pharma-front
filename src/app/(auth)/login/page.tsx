@@ -9,6 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 // Importar componentes de React-Bootstrap para el diseño
 import { Container, Row, Col, Card, Form, Button, Alert, Spinner } from 'react-bootstrap';
+import { isAxiosError, getErrorMessage } from '@/libs/utils/errorHandler';
 
 // Componente principal de la página de login
 export default function LoginPage() {
@@ -54,23 +55,16 @@ export default function LoginPage() {
             // Intentar hacer login con las credenciales del formulario
             await login(formData);
             // Si tiene éxito, el redirect al dashboard lo maneja el AuthContext automáticamente
-        } catch (err: any) {
+        } catch (err: unknown) {
             // Si hay un error, mostrarlo en consola para debugging
             console.error('Error en login:', err);
 
             // Manejar diferentes tipos de errores del servidor
-            if (err.response?.status === 401) {
+            if (isAxiosError(err) && err.response?.status === 401) {
                 // Error 401 = credenciales incorrectas
                 setError('Usuario o contraseña incorrectos');
-            } else if (err.response?.data?.detail) {
-                // Si el servidor envía un mensaje específico, mostrarlo
-                setError(err.response.data.detail);
-            } else if (err.message) {
-                // Si hay un mensaje de error genérico, mostrarlo
-                setError(err.message);
             } else {
-                // Error desconocido
-                setError('Error al iniciar sesión. Por favor intenta de nuevo.');
+                setError(getErrorMessage(err, 'Error al iniciar sesión. Por favor intenta de nuevo.'));
             }
         } finally {
             // Sin importar si tuvo éxito o error, desactivar el loading

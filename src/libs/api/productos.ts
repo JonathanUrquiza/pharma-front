@@ -58,8 +58,8 @@ export const eliminarProducto = async (id: number): Promise<void> => {
  * Egreso FEFO - Vender/sacar stock automático
  * POST /api/productos/{id}/egreso-fefo/
  */
-export const egresoFefo = async (id: number, data: EgresoFefoInput): Promise<any> => {
-  const response = await apiClient.post(`/api/productos/${id}/egreso-fefo/`, data);
+export const egresoFefo = async (id: number, data: EgresoFefoInput): Promise<Producto> => {
+  const response = await apiClient.post<Producto>(`/api/productos/${id}/egreso-fefo/`, data);
   return response.data;
 };
 
@@ -67,7 +67,7 @@ export const egresoFefo = async (id: number, data: EgresoFefoInput): Promise<any
  * Ingreso rápido con scan de código
  * POST /api/productos/ingreso-scan/
  */
-export const ingresoScan = async (data: IngresoScanInput): Promise<any> => {
-  const response = await apiClient.post('/api/productos/ingreso-scan/', data);
+export const ingresoScan = async (data: IngresoScanInput): Promise<Producto> => {
+  const response = await apiClient.post<Producto>('/api/productos/ingreso-scan/', data);
   return response.data;
 };

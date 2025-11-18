@@ -16,9 +16,13 @@ export interface MovimientoStock {
   stock_anterior: number;
   stock_nuevo: number;
   motivo?: string;
+  documento_ref?: string;
   usuario?: string;
   aplicado_en: string; // ISO datetime
 }
+
+// Alias para compatibilidad
+export type Movimiento = MovimientoStock;
 
 // Filtros para consultar movimientos
 export interface MovimientoFilters {

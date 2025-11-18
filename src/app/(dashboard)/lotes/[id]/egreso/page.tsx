@@ -6,6 +6,7 @@ import { Card, Form, Button, Alert } from 'react-bootstrap';
 import { egresoLote } from '@/libs/api/lotes';
 import { MovimientoStock } from '@/interfaces/Lote';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function EgresoLotePage() {
   const params = useParams();
@@ -41,9 +42,9 @@ export default function EgresoLotePage() {
       });
       setSuccess(true);
       setTimeout(() => router.push(`/lotes/${id}`), 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error registrando egreso:', err);
-      setError(err.response?.data?.detail || 'Error al registrar el egreso');
+      setError(getErrorMessage(err, 'Error al registrar el egreso'));
       setLoading(false);
     }
   };

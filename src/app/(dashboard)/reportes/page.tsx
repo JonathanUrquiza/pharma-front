@@ -8,6 +8,7 @@ import Loading from '@/components/ui/Loading';
 import ErrorAlert from '@/components/ui/ErrorAlert';
 import EmptyState from '@/components/ui/EmptyState';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function ReportesPage() {
   const [items, setItems] = useState<LotePorVencer[]>([]);
@@ -26,9 +27,9 @@ export default function ReportesPage() {
       setError(null);
       const data = await obtenerLotesPorVencer({ dias });
       setItems(data); // obtenerLotesPorVencer devuelve directamente el array
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando reporte:', err);
-      setError(err.response?.data?.detail || 'Error al cargar el reporte');
+      setError(getErrorMessage(err, 'Error al cargar el reporte'));
     } finally {
       setLoading(false);
     }
@@ -52,9 +53,12 @@ export default function ReportesPage() {
 
   if (loading) return <Loading text="Cargando reporte..." />;
 
-  const itemsCriticos = items.filter(i => i.dias_restantes <= 7);
-  const itemsAlerta = items.filter(i => i.dias_restantes > 7 && i.dias_restantes <= 30);
-  const itemsAdvertencia = items.filter(i => i.dias_restantes > 30);
+  const itemsCriticos = items.filter(i => (i.dias_restantes ?? Infinity) <= 7);
+  const itemsAlerta = items.filter(i => {
+    const dias = i.dias_restantes ?? Infinity;
+    return dias > 7 && dias <= 30;
+  });
+  const itemsAdvertencia = items.filter(i => (i.dias_restantes ?? Infinity) > 30);
 
   return (
     <div>
@@ -151,31 +155,36 @@ export default function ReportesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((item) => (
-                    <tr key={item.lote_id} className={item.dias_restantes <= 7 ? 'table-danger' : item.dias_restantes <= 30 ? 'table-warning' : ''}>
-                      <td>
-                        <code>{item.gtin}</code>
-                      </td>
-                      <td>
-                        <Link href={`/productos/${item.producto_id}`} className="text-decoration-none">
-                          <strong>{item.producto}</strong>
-                        </Link>
-                      </td>
-                      <td>
-                        <Badge bg="secondary">{item.numero_lote}</Badge>
-                      </td>
-                      <td>{item.fecha_venc}</td>
-                      <td>{getAlertaBadge(item.dias_restantes)}</td>
-                      <td>
-                        <Badge bg="info">{item.stock} unidades</Badge>
-                      </td>
-                      <td>
-                        <Link href={`/lotes/${item.lote_id}`} className="btn btn-sm btn-info">
-                          Ver Lote
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
+                  {items.map((item) => {
+                    const diasRestantes = item.dias_restantes ?? Infinity;
+                    const productoNombre = item.producto_nombre || item.producto_detalle?.nombre || `Producto ${item.producto}`;
+                    const gtin = item.producto_detalle?.gtin || 'N/A';
+                    return (
+                      <tr key={item.id} className={diasRestantes <= 7 ? 'table-danger' : diasRestantes <= 30 ? 'table-warning' : ''}>
+                        <td>
+                          <code>{gtin}</code>
+                        </td>
+                        <td>
+                          <Link href={`/productos/${item.producto}`} className="text-decoration-none">
+                            <strong>{productoNombre}</strong>
+                          </Link>
+                        </td>
+                        <td>
+                          <Badge bg="secondary">{item.numero_lote}</Badge>
+                        </td>
+                        <td>{item.fecha_venc}</td>
+                        <td>{getAlertaBadge(diasRestantes)}</td>
+                        <td>
+                          <Badge bg="info">{item.stock} unidades</Badge>
+                        </td>
+                        <td>
+                          <Link href={`/lotes/${item.id}`} className="btn btn-sm btn-info">
+                            Ver Lote
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </Table>
             </div>

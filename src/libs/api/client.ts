@@ -1,4 +1,5 @@
-import axios from "axios";
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import * as authApi from "./auth";
 
 // Conectar DIRECTAMENTE al backend (sin proxy de Next.js)
 // Esto requiere que el backend tenga CORS configurado correctamente
@@ -12,6 +13,61 @@ const apiClient = axios.create({
     withCredentials: false, // No enviar cookies
 });
 
-// Sin autenticación - las peticiones van directamente sin tokens
+// Interceptor para agregar el token de autenticación a todas las peticiones
+apiClient.interceptors.request.use(
+    (config: InternalAxiosRequestConfig) => {
+        // No agregar token a los endpoints de autenticación
+        const url = config.url || '';
+        if (url.includes('/api/token/') || url.includes('/api/token/refresh/')) {
+            return config;
+        }
+        
+        const token = authApi.getAccessToken();
+        if (token && config.headers) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
+);
+
+// Interceptor para manejar errores de autenticación y refresh token
+apiClient.interceptors.response.use(
+    (response) => response,
+    async (error: AxiosError) => {
+        const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+
+        // Si el error es 401 y no hemos intentado refrescar el token
+        if (error.response?.status === 401 && !originalRequest._retry) {
+            originalRequest._retry = true;
+
+            try {
+                const refresh = authApi.getRefreshToken();
+                if (refresh) {
+                    const response = await authApi.refreshToken(refresh);
+                    // Guardar el nuevo access token, mantener el refresh token anterior
+                    authApi.saveTokens(response.access, refresh);
+                    
+                    // Reintentar la petición original con el nuevo token
+                    if (originalRequest.headers) {
+                        originalRequest.headers.Authorization = `Bearer ${response.access}`;
+                    }
+                    return apiClient(originalRequest);
+                }
+            } catch (refreshError) {
+                // Si el refresh falla, limpiar tokens y redirigir al login
+                authApi.logout();
+                if (typeof window !== 'undefined') {
+                    window.location.href = '/login';
+                }
+                return Promise.reject(refreshError);
+            }
+        }
+
+        return Promise.reject(error);
+    }
+);
 
 export default apiClient;

@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Card, Badge, ListGroup, Button, Row, Col, Alert } from 'react-bootstrap';
+import { Card, Badge, Row, Col, Alert } from 'react-bootstrap';
 import { obtenerLote } from '@/libs/api/lotes';
 import { Lote } from '@/interfaces/Lote';
 import Loading from '@/components/ui/Loading';
 import ErrorAlert from '@/components/ui/ErrorAlert';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function LoteDetallePage() {
   const params = useParams();
@@ -27,9 +28,9 @@ export default function LoteDetallePage() {
       setError(null);
       const data = await obtenerLote(id);
       setLote(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando lote:', err);
-      setError(err.response?.data?.detail || 'Error al cargar el lote');
+      setError(getErrorMessage(err, 'Error al cargar el lote'));
     } finally {
       setLoading(false);
     }

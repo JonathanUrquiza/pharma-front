@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button, Card, Table, Badge, Form, Row, Col } from 'react-bootstrap';
+import { Card, Table, Badge, Form, Row, Col } from 'react-bootstrap';
 import { listarLotes } from '@/libs/api/lotes';
 import { Lote } from '@/interfaces/Lote';
 import Loading from '@/components/ui/Loading';
 import ErrorAlert from '@/components/ui/ErrorAlert';
 import EmptyState from '@/components/ui/EmptyState';
 import Link from 'next/link';
+import { getErrorMessage } from '@/libs/utils/errorHandler';
 
 export default function LotesPage() {
   const [lotes, setLotes] = useState<Lote[]>([]);
@@ -25,9 +26,9 @@ export default function LotesPage() {
       setError(null);
       const data = await listarLotes({ ordering: sortBy });
       setLotes(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando lotes:', err);
-      setError(err.response?.data?.detail || 'Error al cargar lotes');
+      setError(getErrorMessage(err, 'Error al cargar lotes'));
     } finally {
       setLoading(false);
     }

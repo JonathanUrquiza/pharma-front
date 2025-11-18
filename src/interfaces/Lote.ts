@@ -20,6 +20,13 @@ export interface LoteInput {
   stock: number;
 }
 
+// Para movimientos de stock en lote (ingreso/egreso)
+export interface MovimientoStock {
+  cantidad: number;
+  motivo: string;
+  documento_ref?: string;
+}
+
 // Para movimientos de stock en lote
 export interface MovimientoLoteInput {
   cantidad: number;
