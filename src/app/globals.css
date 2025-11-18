@@ -1,15 +1,43 @@
-:root {
+/* ========================================
+   VARIABLES DE TEMA - LIGHT MODE
+   ======================================== */
+:root,
+[data-theme="light"] {
   --background: #ffffff;
   --foreground: #171717;
+  --card-bg: #ffffff;
+  --card-border: #dee2e6;
+  --text-primary: #212529;
+  --text-secondary: #6c757d;
+  --text-muted: #6c757d;
+  --border-color: #dee2e6;
+  --input-bg: #ffffff;
+  --input-border: #ced4da;
+  --hover-bg: #f8f9fa;
+  --shadow: rgba(0, 0, 0, 0.1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ========================================
+   VARIABLES DE TEMA - DARK MODE
+   ======================================== */
+[data-theme="dark"] {
+  --background: #0d1117;
+  --foreground: #c9d1d9;
+  --card-bg: #161b22;
+  --card-border: #30363d;
+  --text-primary: #c9d1d9;
+  --text-secondary: #8b949e;
+  --text-muted: #6e7681;
+  --border-color: #30363d;
+  --input-bg: #0d1117;
+  --input-border: #30363d;
+  --hover-bg: #21262d;
+  --shadow: rgba(0, 0, 0, 0.5);
 }
 
+/* ========================================
+   ESTILOS GLOBALES
+   ======================================== */
 html,
 body {
   max-width: 100vw;
@@ -17,11 +45,12 @@ body {
 }
 
 body {
-  color: var(--foreground);
+  color: var(--text-primary);
   background: var(--background);
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 * {
@@ -35,8 +64,234 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+/* ========================================
+   DARK MODE - BOOTSTRAP OVERRIDES
+   ======================================== */
+[data-theme="dark"] {
+  /* Cards */
+  .card {
+    background-color: var(--card-bg) !important;
+    border-color: var(--card-border) !important;
+    color: var(--text-primary) !important;
   }
+
+  .card-header {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    border-color: var(--card-border) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .card-body {
+    color: var(--text-primary) !important;
+  }
+
+  /* Tables */
+  .table {
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+  }
+
+  .table thead th {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .table tbody td {
+    border-color: var(--border-color) !important;
+  }
+
+  .table-hover tbody tr:hover {
+    background-color: var(--hover-bg) !important;
+  }
+
+  /* Forms */
+  .form-control,
+  .form-select {
+    background-color: var(--input-bg) !important;
+    border-color: var(--input-border) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    background-color: var(--input-bg) !important;
+    border-color: #4493f8 !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(68, 147, 248, 0.25) !important;
+  }
+
+  .form-label {
+    color: var(--text-primary) !important;
+  }
+
+  /* Input Groups */
+  .input-group-text {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--input-border) !important;
+    color: var(--text-secondary) !important;
+  }
+
+  /* List Groups */
+  .list-group-item {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .list-group-item:hover {
+    background-color: var(--hover-bg) !important;
+  }
+
+  /* Modals */
+  .modal-content {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+  }
+
+  .modal-header,
+  .modal-footer {
+    border-color: var(--border-color) !important;
+  }
+
+  .modal-title {
+    color: var(--text-primary) !important;
+  }
+
+  /* Dropdowns */
+  .dropdown-menu {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+  }
+
+  .dropdown-item {
+    color: var(--text-primary) !important;
+  }
+
+  .dropdown-item:hover {
+    background-color: var(--hover-bg) !important;
+  }
+
+  /* Alerts - mantener colores pero ajustar contraste */
+  .alert {
+    border-color: var(--border-color) !important;
+  }
+
+  .alert-warning {
+    background-color: rgba(255, 193, 7, 0.15) !important;
+    border-color: rgba(255, 193, 7, 0.3) !important;
+    color: #ffc107 !important;
+  }
+
+  .alert-info {
+    background-color: rgba(13, 202, 240, 0.15) !important;
+    border-color: rgba(13, 202, 240, 0.3) !important;
+    color: #0dcaf0 !important;
+  }
+
+  .alert-danger {
+    background-color: rgba(220, 53, 69, 0.15) !important;
+    border-color: rgba(220, 53, 69, 0.3) !important;
+    color: #dc3545 !important;
+  }
+
+  .alert-success {
+    background-color: rgba(25, 135, 84, 0.15) !important;
+    border-color: rgba(25, 135, 84, 0.3) !important;
+    color: #198754 !important;
+  }
+
+  /* Text colors */
+  .text-muted {
+    color: var(--text-muted) !important;
+  }
+
+  .text-secondary {
+    color: var(--text-secondary) !important;
+  }
+
+  /* Backgrounds */
+  .bg-light {
+    background-color: var(--card-bg) !important;
+  }
+
+  /* Borders */
+  .border {
+    border-color: var(--border-color) !important;
+  }
+
+  /* Shadows */
+  .shadow-sm {
+    box-shadow: 0 0.125rem 0.25rem var(--shadow) !important;
+  }
+
+  .shadow {
+    box-shadow: 0 0.5rem 1rem var(--shadow) !important;
+  }
+
+  /* Navbar específico */
+  .navbar {
+    background-color: var(--card-bg) !important;
+    border-bottom: 1px solid var(--border-color);
+  }
+}
+
+/* ============================================ */
+/* Estilos personalizados para PharmaMaster */
+/* ============================================ */
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Hero section height */
+.min-vh-75 {
+  min-height: 75vh;
+}
+
+/* Card hover effects */
+.card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0.5rem 1rem var(--shadow) !important;
+}
+
+/* Button styles */
+.btn {
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+}
+
+/* Smooth transitions for theme switch */
+.form-control,
+.form-select,
+.list-group-item,
+.table tbody tr,
+.modal-content,
+.dropdown-menu {
+  transition: all 0.3s ease;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  animation: fadeIn 0.5s ease-out;
 }
