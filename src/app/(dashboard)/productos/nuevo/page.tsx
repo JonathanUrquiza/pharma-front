@@ -6,11 +6,13 @@ import { Card, Form, Button, Alert, Badge } from 'react-bootstrap';
 import { crearProducto } from '@/libs/api/productos';
 import { ProductoInput } from '@/interfaces/Producto';
 import Link from 'next/link';
-import { getErrorMessage } from '@/libs/utils/errorHandler';
-import { verifyTokenStatus, isAuthenticated } from '@/libs/api/auth';
+import { getErrorMessage, isAxiosError } from '@/libs/utils/errorHandler';
+import { verifyTokenStatus } from '@/libs/api/auth';
+import { useAuth } from '@/context/AuthContext';
 
 export default function NuevoProductoPage() {
   const router = useRouter();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -23,15 +25,17 @@ export default function NuevoProductoPage() {
   });
 
   useEffect(() => {
-    // Verificar estado del token al cargar
-    const status = verifyTokenStatus();
-    setTokenStatus(status);
+    // Verificar estado del token al cargar (solo para debug)
+    if (process.env.NODE_ENV === 'development') {
+      const status = verifyTokenStatus();
+      setTokenStatus(status);
+    }
     
-    // Si no hay token, mostrar advertencia
-    if (!isAuthenticated()) {
+    // Verificar autenticación usando el contexto
+    if (!isLoading && !isAuthenticated) {
       setError('⚠️ No estás autenticado. Por favor, inicia sesión primero.');
     }
-  }, []);
+  }, [isAuthenticated, isLoading]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const value = e.target.value;
@@ -80,6 +84,11 @@ export default function NuevoProductoPage() {
     setLoading(true);
 
     try {
+      // Log de los datos que se van a enviar (solo en desarrollo)
+      if (process.env.NODE_ENV === 'development') {
+        console.log('📤 Enviando datos del producto:', formData);
+      }
+      
       await crearProducto(formData);
       setSuccess(true);
       // Redirigir después de 1 segundo para mostrar mensaje de éxito
@@ -87,7 +96,17 @@ export default function NuevoProductoPage() {
         router.push('/productos');
       }, 1000);
     } catch (err: unknown) {
-      console.error('Error creando producto:', err);
+      console.error('❌ Error creando producto:', err);
+      
+      // Log detallado del error (solo en desarrollo)
+      if (process.env.NODE_ENV === 'development' && isAxiosError(err)) {
+        console.error('📋 Detalles del error:', {
+          status: err.response?.status,
+          data: err.response?.data,
+          message: err.message,
+        });
+      }
+      
       setError(getErrorMessage(err, 'Error al crear el producto'));
       setLoading(false);
     }
@@ -107,19 +126,27 @@ export default function NuevoProductoPage() {
 
       {/* Estado del token (solo en desarrollo) */}
       {process.env.NODE_ENV === 'development' && tokenStatus && (
-        <Alert variant={tokenStatus.hasAccessToken ? 'info' : 'warning'} className="mb-3">
+        <Alert variant={isAuthenticated ? 'info' : 'warning'} className="mb-3">
           <strong>Estado de Autenticación:</strong>
           <div className="mt-2">
-            <Badge bg={tokenStatus.hasAccessToken ? 'success' : 'danger'} className="me-2">
-              Access Token: {tokenStatus.hasAccessToken ? '✅' : '❌'}
-            </Badge>
-            <Badge bg={tokenStatus.hasRefreshToken ? 'success' : 'danger'} className="me-2">
-              Refresh Token: {tokenStatus.hasRefreshToken ? '✅' : '❌'}
-            </Badge>
-            {tokenStatus.hasAccessToken && (
-              <small className="text-muted ms-2">
-                (Longitud: {tokenStatus.accessTokenLength} caracteres)
-              </small>
+            {user ? (
+              <Badge bg="success" className="me-2">
+                Sesión Django: ✅ Usuario: {user.username}
+              </Badge>
+            ) : (
+              <>
+                <Badge bg={tokenStatus.hasAccessToken ? 'success' : 'danger'} className="me-2">
+                  Access Token: {tokenStatus.hasAccessToken ? '✅' : '❌'}
+                </Badge>
+                <Badge bg={tokenStatus.hasRefreshToken ? 'success' : 'danger'} className="me-2">
+                  Refresh Token: {tokenStatus.hasRefreshToken ? '✅' : '❌'}
+                </Badge>
+                {tokenStatus.hasAccessToken && (
+                  <small className="text-muted ms-2">
+                    (Longitud: {tokenStatus.accessTokenLength} caracteres)
+                  </small>
+                )}
+              </>
             )}
           </div>
         </Alert>
@@ -134,7 +161,7 @@ export default function NuevoProductoPage() {
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError(null)}>
           <strong>Error:</strong> {error}
-          {!isAuthenticated() && (
+          {!isAuthenticated && !isLoading && (
             <div className="mt-2">
               <Link href="/login" className="btn btn-sm btn-primary">
                 Ir a Login

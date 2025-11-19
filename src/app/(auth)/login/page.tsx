@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 // Importar componentes de React-Bootstrap para el diseño
 import { Container, Row, Col, Card, Form, Button, Alert, Spinner } from 'react-bootstrap';
 import { isAxiosError, getErrorMessage } from '@/libs/utils/errorHandler';
+import Link from 'next/link';
 
 // Componente principal de la página de login
 export default function LoginPage() {
@@ -60,9 +61,23 @@ export default function LoginPage() {
             console.error('Error en login:', err);
 
             // Manejar diferentes tipos de errores del servidor
-            if (isAxiosError(err) && err.response?.status === 401) {
-                // Error 401 = credenciales incorrectas
-                setError('Usuario o contraseña incorrectos');
+            if (isAxiosError(err)) {
+                if (err.response?.status === 401) {
+                    // Error 401 = credenciales incorrectas
+                    setError('Usuario o contraseña incorrectos');
+                } else if (err.response?.status === 404) {
+                    // Error 404 = endpoint no encontrado
+                    setError('El endpoint de login no está disponible. Verifica la configuración del backend.');
+                } else if (err.code === 'ERR_NETWORK' || err.message.includes('Network Error')) {
+                    // Error de red
+                    setError('No se pudo conectar con el servidor. Verifica que el backend esté corriendo en http://localhost:8000');
+                } else if (err.response?.status === 400) {
+                    // Error 400 = datos inválidos
+                    const errorData = err.response.data as any;
+                    setError(errorData.message || errorData.detail || 'Datos inválidos. Verifica tus credenciales.');
+                } else {
+                    setError(getErrorMessage(err, 'Error al iniciar sesión. Por favor intenta de nuevo.'));
+                }
             } else {
                 setError(getErrorMessage(err, 'Error al iniciar sesión. Por favor intenta de nuevo.'));
             }
@@ -177,6 +192,15 @@ export default function LoginPage() {
                                         'Iniciar Sesión'
                                     )}
                                 </Button>
+
+                                <div className="text-center mt-3">
+                                    <small className="text-muted">
+                                        ¿No tienes cuenta?{' '}
+                                        <Link href="/register" className="text-decoration-none">
+                                            Regístrate aquí
+                                        </Link>
+                                    </small>
+                                </div>
                             </Form>
                         </Card.Body>
                     </Card>

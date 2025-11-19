@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { Container, Row, Col, Card } from 'react-bootstrap';
+import Navbar from '@/components/layout/Navbar';
 
 export default function LandingPage() {
   return (
     <div className="min-vh-100">
+      <Navbar />
       {/* Hero Section */}
       <section className="bg-primary text-white py-5">
         <Container>

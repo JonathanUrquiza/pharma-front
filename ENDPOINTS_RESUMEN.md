@@ -93,10 +93,85 @@ POST /api/lotes/{id}/ajuste/    Corregir inventario
 
 ---
 
+## 🔐 **AUTENTICACIÓN (Web + Mobile)**
+
+### **Login - Iniciar sesión**
+```
+POST /api/login/
+Body: {
+  "username": "usuario",
+  "password": "contraseña"
+}
+```
+**Respuesta exitosa (200):**
+```json
+{
+  "success": true,
+  "message": "Login exitoso",
+  "user": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@example.com",
+    "is_staff": true,
+    "is_superuser": true,
+    "first_name": "",
+    "last_name": ""
+  }
+}
+```
+**Nota:** Crea una sesión de Django que permite acceder al dashboard (`/admin/`)
+
+---
+
+### **Register - Registrar nuevo usuario**
+```
+POST /api/register/
+Body: {
+  "username": "nuevo_usuario",
+  "password": "contraseña123",
+  "email": "email@ejemplo.com" (opcional),
+  "first_name": "Nombre" (opcional),
+  "last_name": "Apellido" (opcional)
+}
+```
+**Respuesta exitosa (201):**
+```json
+{
+  "success": true,
+  "message": "Usuario registrado exitosamente",
+  "user": {
+    "id": 4,
+    "username": "nuevo_usuario",
+    "email": "email@ejemplo.com",
+    "is_staff": false,
+    "is_superuser": false,
+    "first_name": "Nombre",
+    "last_name": "Apellido"
+  }
+}
+```
+**Nota:** Inicia sesión automáticamente después del registro
+
+---
+
+### **Logout - Cerrar sesión**
+```
+POST /api/logout/
+```
+**Respuesta exitosa (200):**
+```json
+{
+  "success": true,
+  "message": "Sesión cerrada exitosamente"
+}
+```
+**Nota:** Revoca el acceso al dashboard (`/admin/`)
+
+---
+
 ## 🔄 **COMPARTIDOS (Web + Mobile)**
 
 ```
-POST /api/login/                 Autenticación
 GET  /api/productos/             Buscar productos
 GET  /api/lotes/                 Consultar lotes
 GET  /api/movimientos/           Ver historial
@@ -122,7 +197,9 @@ GET  /api/movimientos/           Ver historial
 | `POST /api/lotes/{id}/ajuste/` | ⭐ | ⭐⭐⭐ | Ajuste en almacén |
 | `GET /api/reportes/por_vencer/` | ⭐⭐⭐ | ⭐ | Reportes web |
 | `GET /api/movimientos/` | ⭐⭐⭐ | ⭐⭐ | Auditoría web |
-| `POST /api/login/` | ⭐⭐⭐ | ⭐⭐⭐ | Ambos |
+| `POST /api/login/` | ⭐⭐⭐ | ⭐⭐⭐ | Autenticación |
+| `POST /api/register/` | ⭐⭐ | ⭐⭐⭐ | Registro de usuarios |
+| `POST /api/logout/` | ⭐⭐⭐ | ⭐⭐ | Cerrar sesión |
 
 **Leyenda:**
 - ⭐⭐⭐ = Uso principal
@@ -141,6 +218,17 @@ GET  /api/movimientos/           Ver historial
 3. Crear producto     → POST /api/productos/
 4. Ver alertas        → GET /api/reportes/por_vencer/
 5. Ver historial      → GET /api/movimientos/
+6. Logout             → POST /api/logout/
+```
+
+---
+
+### **🔐 WEB/MOBILE - Registro y autenticación:**
+```
+1. Registrar usuario  → POST /api/register/
+2. Login              → POST /api/login/
+3. Acceder dashboard  → http://localhost:8000/admin/ (si is_staff=true)
+4. Logout             → POST /api/logout/
 ```
 
 ---
@@ -195,6 +283,7 @@ Para más detalles, ver:
 
 ---
 
-**Fecha:** 22 de Octubre de 2025  
-**Base URL:** http://localhost:8000 (actualmente corriendo con MySQL)
+**Fecha:** 18 de Noviembre de 2025  
+**Base URL:** http://localhost:8000 (actualmente corriendo con MySQL)  
+**Última actualización:** Agregados endpoints de autenticación (login, register, logout)
 

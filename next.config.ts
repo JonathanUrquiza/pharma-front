@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Configurar Turbopack para evitar advertencias sobre múltiples lockfiles
+  turbopack: {
+    root: process.cwd(),
+  },
 };
 
 export default nextConfig;

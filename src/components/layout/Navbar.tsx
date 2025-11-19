@@ -1,12 +1,14 @@
 'use client';
 
-import { Navbar as BSNavbar, Container, Nav, Button } from 'react-bootstrap';
+import { Navbar as BSNavbar, Container, Nav, Button, NavDropdown } from 'react-bootstrap';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Navbar() {
   const [mounted, setMounted] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const { isAuthenticated, user, logout, isLoading } = useAuth();
   
   // Esperar a que el componente esté montado en el cliente
   useEffect(() => {
@@ -15,6 +17,14 @@ export default function Navbar() {
     const currentTheme = document.documentElement.getAttribute('data-theme');
     setIsDarkMode(currentTheme === 'dark');
   }, []);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+    }
+  };
 
   const toggleTheme = () => {
     const newTheme = !isDarkMode;
@@ -39,26 +49,28 @@ export default function Navbar() {
         <BSNavbar.Toggle aria-controls="navbar-nav" />
         
         <BSNavbar.Collapse id="navbar-nav">
-          <Nav className="me-auto">
-            <Nav.Link as={Link} href="/dashboard">
-              Dashboard
-            </Nav.Link>
-            <Nav.Link as={Link} href="/productos">
-              Productos
-            </Nav.Link>
-            <Nav.Link as={Link} href="/lotes">
-              Lotes
-            </Nav.Link>
-            <Nav.Link as={Link} href="/movimientos">
-              Movimientos
-            </Nav.Link>
-            <Nav.Link as={Link} href="/reportes">
-              Reportes
-            </Nav.Link>
-            <Nav.Link as={Link} href="/escanear">
-              Escáner
-            </Nav.Link>
-          </Nav>
+          {isAuthenticated && !isLoading && (
+            <Nav className="me-auto">
+              <Nav.Link as={Link} href="/dashboard">
+                Dashboard
+              </Nav.Link>
+              <Nav.Link as={Link} href="/productos">
+                Productos
+              </Nav.Link>
+              <Nav.Link as={Link} href="/lotes">
+                Lotes
+              </Nav.Link>
+              <Nav.Link as={Link} href="/movimientos">
+                Movimientos
+              </Nav.Link>
+              <Nav.Link as={Link} href="/reportes">
+                Reportes
+              </Nav.Link>
+              <Nav.Link as={Link} href="/escanear">
+                Escáner
+              </Nav.Link>
+            </Nav>
+          )}
 
           <Nav className="align-items-center">
             {mounted && (
@@ -72,9 +84,48 @@ export default function Navbar() {
                 {isDarkMode ? '☀️ Claro' : '🌙 Oscuro'}
               </Button>
             )}
-            <Nav.Link as={Link} href="/" className="text-white">
-              🏠 Inicio
-            </Nav.Link>
+
+            {!isLoading && (
+              <>
+                {isAuthenticated ? (
+                  <>
+                    <NavDropdown
+                      title={
+                        <span className="text-white">
+                          👤 {user?.username || 'Usuario'}
+                        </span>
+                      }
+                      id="user-dropdown"
+                      align="end"
+                    >
+                      {user && (
+                        <NavDropdown.ItemText className="text-muted small">
+                          {user.email && <div>{user.email}</div>}
+                          {(user.first_name || user.last_name) && (
+                            <div>
+                              {user.first_name} {user.last_name}
+                            </div>
+                          )}
+                        </NavDropdown.ItemText>
+                      )}
+                      <NavDropdown.Divider />
+                      <NavDropdown.Item onClick={handleLogout}>
+                        🚪 Cerrar Sesión
+                      </NavDropdown.Item>
+                    </NavDropdown>
+                  </>
+                ) : (
+                  <>
+                    <Nav.Link as={Link} href="/login" className="text-white me-2">
+                      🔐 Iniciar Sesión
+                    </Nav.Link>
+                    <Link href="/register" className="btn btn-light btn-sm">
+                      ➕ Registrarse
+                    </Link>
+                  </>
+                )}
+              </>
+            )}
           </Nav>
         </BSNavbar.Collapse>
       </Container>
