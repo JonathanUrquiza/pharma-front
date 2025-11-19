@@ -25,6 +25,15 @@ apiClient.interceptors.request.use(
         const token = authApi.getAccessToken();
         if (token && config.headers) {
             config.headers.Authorization = `Bearer ${token}`;
+            // Log para debugging (solo en desarrollo)
+            if (process.env.NODE_ENV === 'development') {
+                console.log(`🔑 Token agregado a petición: ${url.substring(0, 50)}...`);
+            }
+        } else {
+            // Log de advertencia si no hay token (solo en desarrollo)
+            if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
+                console.warn(`⚠️ No hay token disponible para: ${url}`);
+            }
         }
         return config;
     },

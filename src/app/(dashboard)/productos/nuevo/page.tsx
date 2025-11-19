@@ -1,24 +1,37 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card, Form, Button, Alert } from 'react-bootstrap';
+import { Card, Form, Button, Alert, Badge } from 'react-bootstrap';
 import { crearProducto } from '@/libs/api/productos';
 import { ProductoInput } from '@/interfaces/Producto';
 import Link from 'next/link';
 import { getErrorMessage } from '@/libs/utils/errorHandler';
+import { verifyTokenStatus, isAuthenticated } from '@/libs/api/auth';
 
 export default function NuevoProductoPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [tokenStatus, setTokenStatus] = useState<ReturnType<typeof verifyTokenStatus> | null>(null);
   const [formData, setFormData] = useState<ProductoInput>({
     gtin: '',
     nombre: '',
     laboratorio: '',
     estado: 'activo',
   });
+
+  useEffect(() => {
+    // Verificar estado del token al cargar
+    const status = verifyTokenStatus();
+    setTokenStatus(status);
+    
+    // Si no hay token, mostrar advertencia
+    if (!isAuthenticated()) {
+      setError('⚠️ No estás autenticado. Por favor, inicia sesión primero.');
+    }
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const value = e.target.value;
@@ -92,6 +105,26 @@ export default function NuevoProductoPage() {
         </Link>
       </div>
 
+      {/* Estado del token (solo en desarrollo) */}
+      {process.env.NODE_ENV === 'development' && tokenStatus && (
+        <Alert variant={tokenStatus.hasAccessToken ? 'info' : 'warning'} className="mb-3">
+          <strong>Estado de Autenticación:</strong>
+          <div className="mt-2">
+            <Badge bg={tokenStatus.hasAccessToken ? 'success' : 'danger'} className="me-2">
+              Access Token: {tokenStatus.hasAccessToken ? '✅' : '❌'}
+            </Badge>
+            <Badge bg={tokenStatus.hasRefreshToken ? 'success' : 'danger'} className="me-2">
+              Refresh Token: {tokenStatus.hasRefreshToken ? '✅' : '❌'}
+            </Badge>
+            {tokenStatus.hasAccessToken && (
+              <small className="text-muted ms-2">
+                (Longitud: {tokenStatus.accessTokenLength} caracteres)
+              </small>
+            )}
+          </div>
+        </Alert>
+      )}
+
       {success && (
         <Alert variant="success" dismissible onClose={() => setSuccess(false)}>
           ✅ Producto creado exitosamente. Redirigiendo...
@@ -101,6 +134,13 @@ export default function NuevoProductoPage() {
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError(null)}>
           <strong>Error:</strong> {error}
+          {!isAuthenticated() && (
+            <div className="mt-2">
+              <Link href="/login" className="btn btn-sm btn-primary">
+                Ir a Login
+              </Link>
+            </div>
+          )}
         </Alert>
       )}
 

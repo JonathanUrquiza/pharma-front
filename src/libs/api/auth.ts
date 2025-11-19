@@ -23,24 +23,53 @@ export const logout = (): void => {
   
   /**
    * Guardar tokens en localStorage
+   * Maneja errores y verifica que localStorage esté disponible
    */
   export const saveTokens = (access: string, refresh: string): void => {
-    localStorage.setItem('accessToken', access);
-    localStorage.setItem('refreshToken', refresh);
+    if (typeof window === 'undefined') {
+      console.warn('Intento de guardar tokens en el servidor (SSR)');
+      return;
+    }
+    try {
+      localStorage.setItem('accessToken', access);
+      localStorage.setItem('refreshToken', refresh);
+      console.log('✅ Tokens guardados correctamente');
+    } catch (error) {
+      console.error('Error guardando tokens:', error);
+      throw new Error('No se pudieron guardar los tokens');
+    }
   };
   
   /**
    * Obtener token de acceso del localStorage
+   * Maneja el caso cuando se ejecuta en el servidor (SSR)
    */
   export const getAccessToken = (): string | null => {
-    return localStorage.getItem('accessToken');
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    try {
+      return localStorage.getItem('accessToken');
+    } catch (error) {
+      console.error('Error obteniendo access token:', error);
+      return null;
+    }
   };
   
   /**
    * Obtener token de refresh del localStorage
+   * Maneja el caso cuando se ejecuta en el servidor (SSR)
    */
   export const getRefreshToken = (): string | null => {
-    return localStorage.getItem('refreshToken');
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    try {
+      return localStorage.getItem('refreshToken');
+    } catch (error) {
+      console.error('Error obteniendo refresh token:', error);
+      return null;
+    }
   };
   
   /**
@@ -49,4 +78,24 @@ export const logout = (): void => {
   export const isAuthenticated = (): boolean => {
     const token = getAccessToken();
     return !!token;
+  };
+
+  /**
+   * Verificar el estado del token (útil para debugging)
+   */
+  export const verifyTokenStatus = (): {
+    hasAccessToken: boolean;
+    hasRefreshToken: boolean;
+    accessTokenLength: number;
+    refreshTokenLength: number;
+  } => {
+    const accessToken = getAccessToken();
+    const refreshToken = getRefreshToken();
+    
+    return {
+      hasAccessToken: !!accessToken,
+      hasRefreshToken: !!refreshToken,
+      accessTokenLength: accessToken?.length || 0,
+      refreshTokenLength: refreshToken?.length || 0,
+    };
   };
